@@ -222,6 +222,43 @@
   .foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:13px;color:var(--muted-2)}
   .foot b{color:var(--muted)}
 
+  /* BACKGROUND MUSIC TOGGLE */
+  .music-btn{
+    position:fixed;right:16px;bottom:16px;z-index:60;
+    width:50px;height:50px;border-radius:50%;
+    background:rgba(13,31,48,.94);
+    border:1px solid rgba(125,211,252,.35);
+    color:var(--ice-soft);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;padding:0;
+    box-shadow:0 8px 24px rgba(0,0,0,.5);
+    transition:border-color .2s,transform .2s,background .2s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .music-btn:hover{border-color:var(--ice);transform:translateY(-2px)}
+  .music-btn:active{transform:translateY(0)}
+  .music-btn .bars{display:flex;align-items:flex-end;gap:2.5px;height:16px}
+  .music-btn .bars i{width:2.5px;height:5px;border-radius:2px;background:var(--muted-2);display:block;transition:background .2s}
+  .music-btn.playing{border-color:rgba(74,222,128,.55)}
+  .music-btn.playing .bars i{background:var(--green)}
+  .music-btn.playing .bars i:nth-child(1){animation:eq .9s ease-in-out infinite}
+  .music-btn.playing .bars i:nth-child(2){animation:eq .9s ease-in-out .18s infinite}
+  .music-btn.playing .bars i:nth-child(3){animation:eq .9s ease-in-out .36s infinite}
+  .music-btn.playing .bars i:nth-child(4){animation:eq .9s ease-in-out .54s infinite}
+  @keyframes eq{0%,100%{height:5px}50%{height:15px}}
+  .music-btn.nudge{animation:nudge 1.8s ease-in-out infinite}
+  @keyframes nudge{0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 0 0 rgba(125,211,252,.5)}50%{box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 0 9px rgba(125,211,252,0)}}
+  .music-tip{
+    position:fixed;right:16px;bottom:76px;z-index:60;
+    background:rgba(13,31,48,.96);border:1px solid rgba(125,211,252,.3);
+    color:var(--ice-soft);font-size:12px;font-weight:600;line-height:1.4;
+    padding:8px 12px;border-radius:9px;max-width:200px;
+    box-shadow:0 8px 24px rgba(0,0,0,.45);
+    opacity:0;transform:translateY(6px);pointer-events:none;transition:.3s;
+  }
+  .music-tip.show{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){.music-btn.playing .bars i{animation:none;height:12px}.music-btn.nudge{animation:none}}
+
   .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--text);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:100;max-width:90vw;text-align:center}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
@@ -232,6 +269,13 @@
 <body>
 
 <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+<!-- BACKGROUND MUSIC -->
+<audio id="bgMusic" src="/roch-distant-407896.mp3" loop preload="auto" playsinline></audio>
+<div class="music-tip" id="musicTip">🔊 Tap to play music</div>
+<button class="music-btn nudge" id="musicBtn" onclick="toggleMusic()" aria-label="Toggle background music" aria-pressed="false" title="Music">
+  <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+</button>
 
 <!-- NAVIGATION -->
 <header class="nav">
@@ -506,6 +550,126 @@
     t.classList.add('show');
     setTimeout(function(){ t.classList.remove('show'); }, 2400);
   }
+
+  // ===== BACKGROUND MUSIC =====
+  // Browsers block sound autoplay until the visitor interacts with the page.
+  // Strategy: try to start quietly on load, fade in; if blocked, start on the
+  // visitor's first tap/click/keypress anywhere on the page.
+  (function(){
+    var audio = document.getElementById('bgMusic');
+    var btn = document.getElementById('musicBtn');
+    var tip = document.getElementById('musicTip');
+    if(!audio || !btn) return;
+
+    var TARGET_VOLUME = 0.45;   // comfortable background level
+    var START_VOLUME  = 0.0;
+    var FADE_STEPS    = 40;
+    var FADE_MS       = 1600;
+    var fadeTimer     = null;
+    var userMuted     = false;  // true once the visitor presses the button
+    var started       = false;
+
+    audio.volume = 0;
+
+    function fadeTo(target){
+      clearInterval(fadeTimer);
+      var from = audio.volume;
+      var step = 0;
+      fadeTimer = setInterval(function(){
+        step++;
+        var v = from + (target - from) * (step / FADE_STEPS);
+        audio.volume = Math.max(0, Math.min(1, v));
+        if(step >= FADE_STEPS){
+          clearInterval(fadeTimer);
+          audio.volume = Math.max(0, Math.min(1, target));
+        }
+      }, FADE_MS / FADE_STEPS);
+    }
+
+    function markPlaying(){
+      btn.classList.add('playing');
+      btn.classList.remove('nudge');
+      btn.setAttribute('aria-pressed','true');
+      hideTip();
+    }
+    function markPaused(){
+      btn.classList.remove('playing');
+      btn.setAttribute('aria-pressed','false');
+    }
+    function showTip(){
+      if(!tip) return;
+      tip.classList.add('show');
+      setTimeout(hideTip, 6000);
+    }
+    function hideTip(){
+      if(tip) tip.classList.remove('show');
+    }
+
+    function play(){
+      var p = audio.play();
+      if(p && typeof p.then === 'function'){
+        p.then(function(){
+          started = true;
+          fadeTo(TARGET_VOLUME);
+          markPlaying();
+          detachFirstInteraction();
+        }).catch(function(){
+          // Autoplay blocked — wait for the visitor to interact.
+          markPaused();
+          showTip();
+        });
+      } else {
+        // Older browsers
+        started = true;
+        fadeTo(TARGET_VOLUME);
+        markPlaying();
+        detachFirstInteraction();
+      }
+    }
+
+    function firstInteraction(){
+      if(userMuted) return;          // respect a visitor who pressed pause
+      if(!audio.paused) return;      // already playing
+      play();
+    }
+    function detachFirstInteraction(){
+      document.removeEventListener('pointerdown', firstInteraction);
+      document.removeEventListener('touchstart', firstInteraction);
+      document.removeEventListener('keydown', firstInteraction);
+      document.removeEventListener('scroll', firstInteraction);
+    }
+    function attachFirstInteraction(){
+      document.addEventListener('pointerdown', firstInteraction, {passive:true});
+      document.addEventListener('touchstart', firstInteraction, {passive:true});
+      document.addEventListener('keydown', firstInteraction);
+      document.addEventListener('scroll', firstInteraction, {passive:true});
+    }
+
+    // Exposed for the button
+    window.toggleMusic = function(){
+      if(audio.paused){
+        userMuted = false;
+        audio.volume = 0;
+        play();
+        showToast('Music on 🔊');
+      } else {
+        userMuted = true;
+        clearInterval(fadeTimer);
+        audio.pause();
+        markPaused();
+        showToast('Music off 🔇');
+      }
+    };
+
+    // Try immediately (succeeds on return visits / permissive browsers)
+    audio.load();
+    play();
+    attachFirstInteraction();
+
+    // Keep state in sync if playback is interrupted
+    audio.addEventListener('pause', function(){ if(!userMuted) markPaused(); });
+    audio.addEventListener('play', function(){ if(!userMuted && audio.volume > 0) markPlaying(); });
+  })();
 
   // Subtle reveal on scroll
   if('IntersectionObserver' in window){
