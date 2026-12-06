@@ -108,10 +108,8 @@ No. This is a free Aternos server — no subscription or payment is needed.
 
 ## 🌐 Website
 
-Visit the website for the Direct Play button, copy-IP buttons and full details:
-👉 https://ritampaine75-debug.github.io/aura097-smp/ *(if GitHub Pages is enabled)*
-
-Or open `index.html` from this repository.
+Visit the live website for the Direct Play button, copy-IP buttons and full details:
+👉 **https://ritam-smp.vercel.app/**
 
 ---
 
