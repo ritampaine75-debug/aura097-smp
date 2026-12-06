@@ -111,6 +111,15 @@ No. This is a free Aternos server — no subscription or payment is needed.
 Visit the live website for the Direct Play button, copy-IP buttons and full details:
 👉 **https://ritam-smp.vercel.app/**
 
+Share this link with friends — the AURA097 SMP Winter Edition image appears automatically as the preview thumbnail on WhatsApp, Facebook, Telegram, Discord and X.
+
+If an old preview is still showing, it is a cache issue. Refresh it here:
+- WhatsApp: add `?v=2` to the link, or wait up to 24 hours
+- Facebook: https://developers.facebook.com/tools/debug/ → paste link → **Scrape Again**
+- Telegram: send the link to @WebpageBot
+- Discord: add `?v=2` to the link, or wait a few hours
+- X (Twitter): https://cards-dev.twitter.com/validator → paste link → preview
+
 ---
 
 *🎄 Winter Season · December 2026 · AURA097 SMP · Not affiliated with Mojang, Microsoft or Aternos.*
