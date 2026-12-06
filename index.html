@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURA097 SMP — Minecraft Bedrock Server · Winter Season December 2026</title>
+<meta name="description" content="AURA097 SMP — Free Minecraft Bedrock server on Aternos. Winter Season December 2026. IP: aura097.aternos.me · Port: 19132.">
+<style>
+  :root{
+    --bg:#0a1016;
+    --surface:#0f1a24;
+    --surface-2:#132232;
+    --border:#1e3448;
+    --border-soft:#162635;
+    --text:#f0f7ff;
+    --muted:#a8c0d4;
+    --muted-2:#7d9ab3;
+    --green:#4ade80;
+    --green-strong:#22c55e;
+    --ice:#7dd3fc;
+    --ice-soft:#bae6fd;
+    --wa:#25d366;
+    --radius:16px;
+    --max:960px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--text);
+    font-size:16px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 20px;position:relative;z-index:2}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+  /* SNOWFALL */
+  #snowCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;opacity:.85}
+
+  /* NAV */
+  header.nav{position:sticky;top:0;z-index:50;background:rgba(10,16,22,.94);border-bottom:1px solid var(--border-soft)}
+  .lights{display:flex;justify-content:center;gap:14px;padding:5px 0 0}
+  .lights i{width:7px;height:7px;border-radius:50%;display:block}
+  .lights i:nth-child(1){background:#ef4444}.lights i:nth-child(2){background:#facc15}.lights i:nth-child(3){background:#4ade80}.lights i:nth-child(4){background:#7dd3fc}.lights i:nth-child(5){background:#ef4444}.lights i:nth-child(6){background:#facc15}.lights i:nth-child(7){background:#4ade80}.lights i:nth-child(8){background:#7dd3fc}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:58px;gap:16px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.01em;font-size:15px}
+  .brand-mark{width:30px;height:30px;border-radius:8px;background:var(--green-strong);color:#052e16;display:grid;place-items:center;font-size:15px;font-weight:900;position:relative}
+  .brand-mark::after{content:"❄";position:absolute;top:-7px;right:-6px;font-size:11px;color:var(--ice-soft)}
+  .brand em{font-style:normal;color:var(--green)}
+  .nav-links{display:flex;gap:24px;font-size:14px;color:var(--muted);font-weight:500}
+  .nav-links a:hover{color:var(--text)}
+  @media(max-width:680px){.nav-links{display:none}}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:11px 18px;font-size:14px;font-weight:700;border:1px solid transparent;cursor:pointer;transition:background .18s,border-color .18s,transform .18s,box-shadow .18s;white-space:nowrap}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--green-strong);color:#04150a}
+  .btn-primary:hover{background:var(--green)}
+  .btn-outline{background:rgba(10,16,22,.55);color:var(--text);border-color:var(--border)}
+  .btn-outline:hover{border-color:#2f4a63;background:var(--surface)}
+  .btn-wa{background:var(--wa);color:#052e16}
+  .btn-wa:hover{background:#2ee673}
+  .btn-sm{padding:8px 14px;font-size:13px;border-radius:9px}
+
+  .btn-direct{
+    background:var(--green-strong);color:#04150a;
+    padding:16px 30px;font-size:16px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;
+    border-radius:14px;box-shadow:0 10px 28px rgba(34,197,94,.35),0 2px 0 #15803d;
+  }
+  .btn-direct:hover{background:var(--green);transform:translateY(-2px);box-shadow:0 14px 32px rgba(34,197,94,.4),0 3px 0 #15803d}
+  .btn-direct:active{transform:translateY(1px);box-shadow:0 4px 14px rgba(34,197,94,.3),0 1px 0 #15803d}
+  .direct-msg{font-size:13px;color:#d6e8f5;line-height:1.6;max-width:520px;background:rgba(5,10,16,.55);border:1px solid rgba(125,211,252,.18);border-radius:10px;padding:10px 12px}
+
+  /* ANNOUNCEMENT */
+  .announce{background:#0d1f30;border-bottom:1px solid var(--border-soft);padding:10px 20px;text-align:center;font-size:13px;color:var(--ice-soft);line-height:1.6;position:relative;z-index:2}
+  .announce b{color:#fff}
+
+  /* HERO — Image 1 of 2 (Santa winter house) as decorative background */
+  .hero{
+    position:relative;padding:84px 0 64px;border-bottom:1px solid var(--border-soft);overflow:hidden;
+    background-color:#0a1016;
+    /* Provided image 1: Santa winter house — decorative background (not a server screenshot) */
+    background-image:
+      linear-gradient(180deg, rgba(5,10,16,.88) 0%, rgba(5,10,16,.72) 48%, rgba(5,10,16,.92) 100%),
+      url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT7OzLxmsCftLrX5ZcHhTystacNYkkZFUBLppuNFPWlNGenIZqdqCIQjdOy&s=10");
+    background-size:cover;background-position:center 38%;background-repeat:no-repeat;
+  }
+  .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(180deg,transparent,rgba(240,249,255,.10));pointer-events:none}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--ice);text-transform:uppercase;background:rgba(5,10,16,.55);border:1px solid rgba(125,211,252,.22);padding:6px 12px;border-radius:999px}
+  h1{font-size:clamp(42px,8vw,72px);line-height:.98;letter-spacing:-.03em;font-weight:900;margin:18px 0 16px;text-shadow:0 4px 24px rgba(0,0,0,.6)}
+  h1 span{color:var(--green)}
+  .hero-sub{font-size:17px;color:#d6e8f5;max-width:600px;line-height:1.65;text-shadow:0 2px 12px rgba(0,0,0,.7)}
+  .hero-sub strong{color:#fff;font-weight:700}
+  .hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px;align-items:flex-start}
+  .direct-block{display:flex;flex-direction:column;gap:10px}
+  .hero-meta{display:flex;gap:0;flex-wrap:wrap;margin-top:32px;border:1px solid rgba(125,211,252,.18);border-radius:12px;overflow:hidden;background:rgba(10,16,22,.72)}
+  .hero-meta div{padding:12px 18px;font-size:13px;color:var(--muted);border-right:1px solid var(--border-soft)}
+  .hero-meta div:last-child{border-right:0}
+  .hero-meta b{color:var(--text);font-weight:700}
+  @media(max-width:560px){.hero-meta div{flex:1 1 50%;border-bottom:1px solid var(--border-soft)}}
+
+  /* SECTIONS */
+  section{padding:64px 0;border-bottom:1px solid var(--border-soft);position:relative}
+  .sec-head{margin-bottom:28px}
+  .sec-label{font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--ice);text-transform:uppercase}
+  h2{font-size:clamp(26px,4vw,34px);letter-spacing:-.02em;line-height:1.1;font-weight:800;margin-top:8px}
+  .sec-sub{color:var(--muted);margin-top:10px;max-width:620px;font-size:15px;line-height:1.65}
+  .snow-divider{text-align:center;color:var(--ice);letter-spacing:10px;font-size:13px;opacity:.7;padding:18px 0 0}
+
+  /* SERVER INFO */
+  .info-panel{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);overflow:hidden;position:relative}
+  .info-panel::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--ice-soft),#fff,var(--ice-soft));opacity:.85}
+  .info-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;border-bottom:1px solid var(--border-soft)}
+  .info-row:last-child{border-bottom:0}
+  .info-label{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--muted-2);text-transform:uppercase;min-width:110px}
+  .info-value{font-size:15px;font-weight:700;word-break:break-all;flex:1}
+  .info-value.mono{font-size:14px}
+  .copy-btn{background:transparent;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;transition:border-color .15s,background .15s}
+  .copy-btn:hover{border-color:var(--green-strong);background:var(--surface-2)}
+  @media(max-width:560px){.info-row{flex-wrap:wrap}.info-label{width:100%}}
+  .info-foot{padding:14px 20px;font-size:13px;color:var(--muted);background:var(--surface-2);line-height:1.6}
+  .info-foot a{color:var(--green);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+
+  /* HOW TO JOIN */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+  @media(max-width:720px){.steps{grid-template-columns:1fr}}
+  .step{padding:24px;border-right:1px solid var(--border-soft)}
+  .step:last-child{border-right:0}
+  @media(max-width:720px){.step{border-right:0;border-bottom:1px solid var(--border-soft)}.step:last-child{border-bottom:0}}
+  .step-num{font-size:13px;font-weight:800;color:var(--ice);letter-spacing:.1em;margin-bottom:12px}
+  .step h3{font-size:16px;font-weight:800;margin-bottom:8px}
+  .step p{font-size:14px;color:var(--muted);line-height:1.65}
+  .step code{background:var(--surface-2);border:1px solid var(--border-soft);padding:2px 7px;border-radius:6px;font-size:13px;color:var(--ice-soft);word-break:break-all}
+  .step a{color:var(--green);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+
+  /* WINTER SEASON — Image 2 of 2 (cozy snowy house) as decorative background */
+  .winter-section{
+    position:relative;overflow:hidden;border-bottom:1px solid var(--border-soft);
+    background-color:#0a1016;
+    /* Provided image 2: Cozy snowy Christmas house — decorative background (not a server screenshot) */
+    background-image:
+      linear-gradient(180deg, rgba(5,10,16,.90) 0%, rgba(5,10,16,.78) 50%, rgba(5,10,16,.92) 100%),
+      url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQCvjJ1ALtl0Zpi7oeknzutALMoyy8LRuocZtsjAOnhMA&s");
+    background-size:cover;background-position:center 42%;background-repeat:no-repeat;
+  }
+  .winter-inner{text-align:center;padding:20px 0}
+  .winter-inner .sec-label{color:var(--ice-soft)}
+  .winter-inner h2{color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.7)}
+  .winter-inner p{color:#d6e8f5;max-width:640px;margin:12px auto 0;font-size:16px;line-height:1.7;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+  .winter-inner .small-note{font-size:13px;color:var(--muted);margin-top:14px}
+
+  /* FEATURES */
+  .features{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  @media(max-width:640px){.features{grid-template-columns:1fr}}
+  .feature{display:flex;gap:14px;padding:18px;border:1px solid var(--border-soft);border-radius:14px;background:var(--surface)}
+  .feature-icon{width:38px;height:38px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border-soft);display:grid;place-items:center;font-size:17px;flex-shrink:0}
+  .feature h3{font-size:15px;font-weight:800;margin-bottom:3px}
+  .feature p{font-size:13px;color:var(--muted);line-height:1.6}
+
+  /* COMMUNITY */
+  .community{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:28px;display:grid;grid-template-columns:1.1fr .9fr;gap:28px}
+  @media(max-width:720px){.community{grid-template-columns:1fr;padding:22px}}
+  .community h3{font-size:22px;letter-spacing:-.01em;margin-bottom:10px}
+  .community p{color:var(--muted);font-size:15px;line-height:1.65}
+  .wa-number{font-size:26px;font-weight:900;letter-spacing:.01em;margin:16px 0 6px}
+  .wa-number a:hover{color:var(--green)}
+  .wa-actions{display:flex;flex-direction:column;gap:10px;justify-content:center}
+  .wa-actions .btn{width:100%;padding:13px 16px;font-size:14px}
+  .wa-hint{font-size:12px;color:var(--muted-2);text-align:center}
+
+  /* RULES + FAQ */
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:720px){.two{grid-template-columns:1fr}}
+  .panel{border:1px solid var(--border-soft);border-radius:var(--radius);background:var(--surface);padding:24px}
+  .panel h3{font-size:17px;font-weight:800;margin-bottom:14px}
+  .panel ul{list-style:none}
+  .panel li{padding:10px 0 10px 26px;position:relative;color:var(--muted);font-size:14px;line-height:1.6;border-bottom:1px solid var(--border-soft)}
+  .panel li:last-child{border-bottom:0}
+  .panel li::before{content:"—";position:absolute;left:2px;color:var(--ice);font-weight:800}
+  details{border-bottom:1px solid var(--border-soft);padding:13px 0}
+  details:last-child{border-bottom:0}
+  summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";color:var(--ice);font-weight:800;font-size:16px}
+  details[open] summary::after{content:"−"}
+  details p{color:var(--muted);font-size:14px;line-height:1.65;margin-top:8px}
+  details code{background:var(--surface-2);padding:2px 6px;border-radius:6px;font-size:13px;color:var(--ice-soft)}
+
+  footer{padding:36px 0 48px;position:relative;z-index:2}
+  .foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:13px;color:var(--muted-2)}
+  .foot b{color:var(--muted)}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--text);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:100;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+
+<canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+<!-- NAVIGATION -->
+<header class="nav">
+  <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="wrap nav-in">
+    <a class="brand" href="#top"><span class="brand-mark">A</span>AURA097 <em>SMP</em></a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#server">Server Info</a>
+      <a href="#join">How to Join</a>
+      <a href="#features">Features</a>
+      <a href="#community">Community</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-wa btn-sm" href="https://wa.me/919475465638?text=Hi!%20%F0%9F%91%8B%20I%20want%20to%20play%20on%20AURA097%20SMP.%20Please%20start%20the%20server%20for%20me.%20My%20Minecraft%20username%20is%3A%20" target="_blank" rel="noopener">WhatsApp</a>
+  </div>
+</header>
+
+<!-- WINTER ANNOUNCEMENT -->
+<div class="announce">🎄 <b>Winter Season is here!</b> A few Christmas decorations and seasonal items have been added to AURA097 SMP. Enjoy the winter atmosphere throughout December! ❄️</div>
+
+<!-- HERO — Provided Image 1 (Santa winter house) as decorative background -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <span class="eyebrow">❄️ Minecraft Bedrock Server · December 2026</span>
+    <h1>AURA097 <span>SMP</span></h1>
+    <p class="hero-sub">
+      A free Minecraft Bedrock server hosted on Aternos.
+      <strong>The server is not online 24/7</strong> — message the owner on WhatsApp to start the server,
+      or request access to start it yourself.
+    </p>
+
+    <div class="hero-actions">
+      <div class="direct-block">
+        <button class="btn btn-direct" onclick="directPlay()">▶ Direct Play</button>
+        <p class="direct-msg">Make sure the server is online before joining. You can only play when the server is running. If the server is offline, please contact the owner.</p>
+      </div>
+      <a class="btn btn-primary" href="https://wa.me/919475465638?text=Hi!%20%F0%9F%91%8B%20I%20want%20to%20play%20on%20AURA097%20SMP.%20Please%20start%20the%20server%20for%20me.%20My%20Minecraft%20username%20is%3A%20" target="_blank" rel="noopener">Message on WhatsApp to Play</a>
+      <button class="btn btn-outline" onclick="copyText('aura097.aternos.me','IP copied: aura097.aternos.me')">Copy Server IP</button>
+    </div>
+
+    <div class="hero-meta" aria-label="Server quick facts">
+      <div>Edition · <b>Bedrock</b></div>
+      <div>Version · <b>26.66.1</b></div>
+      <div>Port · <b>19132</b></div>
+      <div>Hosting · <b>Aternos (Free)</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVER INFORMATION -->
+<section id="server">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-label">❄️ Server Information</div>
+      <h2>Connection details</h2>
+      <p class="sec-sub">Use these details to add the server manually in Minecraft Bedrock Edition.</p>
+    </div>
+
+    <div class="info-panel reveal">
+      <div class="info-row">
+        <span class="info-label">Address</span>
+        <span class="info-value mono">aura097.aternos.me</span>
+        <button class="copy-btn" onclick="copyText('aura097.aternos.me','IP copied!')">Copy</button>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Port</span>
+        <span class="info-value mono">19132</span>
+        <button class="copy-btn" onclick="copyText('19132','Port copied!')">Copy</button>
+      </div>
+      <div class="info-row">
+        <span class="info-label">One-click link</span>
+        <span class="info-value mono">add.aternos.org/aura097</span>
+        <button class="copy-btn" onclick="copyText('https://add.aternos.org/aura097','Link copied!')">Copy</button>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Edition</span>
+        <span class="info-value">Bedrock</span>
+        <span></span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Version</span>
+        <span class="info-value mono">26.66.1</span>
+        <span></span>
+      </div>
+      <div class="info-foot">
+        The server only runs when the owner starts it on Aternos. Message the owner on WhatsApp at
+        <a href="https://wa.me/919475465638" target="_blank" rel="noopener">+91 94754 65638</a> to start the server,
+        or ask for access to start it yourself.
+      </div>
+    </div>
+    <div class="snow-divider" aria-hidden="true">❄ ❄ ❄</div>
+  </div>
+</section>
+
+<!-- HOW TO JOIN -->
+<section id="join">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-label">How to Join</div>
+      <h2>Join in three steps</h2>
+      <p class="sec-sub">Bedrock Edition on phone, tablet, Windows, Xbox, PlayStation or Switch.</p>
+    </div>
+
+    <div class="steps reveal">
+      <div class="step">
+        <div class="step-num">STEP 01</div>
+        <h3>Message the owner</h3>
+        <p>Send a WhatsApp message to <a href="https://wa.me/919475465638" target="_blank" rel="noopener">+91 94754 65638</a> saying you want to play, with your Minecraft username. The owner will start the server — or give you access to start it yourself if you ask.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">STEP 02</div>
+        <h3>Add the server</h3>
+        <p>Tap <strong>Direct Play</strong> above to open Minecraft, or go to <strong>Play → Servers → Add Server</strong> and enter the address and port below. One-click link: <code>add.aternos.org/aura097</code></p>
+      </div>
+      <div class="step">
+        <div class="step-num">STEP 03</div>
+        <h3>Connect and play</h3>
+        <p>Server Name: <code>AURA097 SMP</code><br>Address: <code>aura097.aternos.me</code><br>Port: <code>19132</code></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WINTER SEASON — Provided Image 2 (cozy snowy house) as decorative background -->
+<section class="winter-section">
+  <div class="wrap winter-inner reveal">
+    <div class="sec-label">🎄 Winter Season · December 2026</div>
+    <h2>❄️ Winter Season is here!</h2>
+    <p>Winter Season is here! A few Christmas decorations and seasonal items have been added to AURA097 SMP. Enjoy the winter atmosphere throughout December!</p>
+    <p class="small-note">A small seasonal update — just a cozy winter atmosphere for December. ❄️</p>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-label">Features</div>
+      <h2>What this server offers</h2>
+      <p class="sec-sub">Only what is confirmed for this server — no extra claims.</p>
+    </div>
+
+    <div class="features reveal">
+      <div class="feature">
+        <div class="feature-icon">📱</div>
+        <div><h3>Bedrock Edition</h3><p>Play on mobile, tablet, Windows, Xbox, PlayStation or Switch with Minecraft Bedrock Edition.</p></div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🆓</div>
+        <div><h3>Free to play</h3><p>Hosted free on Aternos. No Realm subscription or payment needed to join.</p></div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🔗</div>
+        <div><h3>One-click add</h3><p>Use the link <span class="mono">add.aternos.org/aura097</span> to add the server quickly, or add it manually with IP and port.</p></div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">💬</div>
+        <div><h3>Owner support on WhatsApp</h3><p>Message <span class="mono">+91 94754 65638</span> to start the server or request access to start it yourself.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMMUNITY -->
+<section id="community">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-label">Community</div>
+      <h2>Talk to the owner on WhatsApp</h2>
+      <p class="sec-sub">The owner is not online 24/7. WhatsApp is the fastest way to ask for the server to be started, or to request access to start it yourself.</p>
+    </div>
+
+    <div class="community reveal">
+      <div>
+        <h3>WhatsApp</h3>
+        <p>Tap a button and WhatsApp will open with a ready message. Add your Minecraft username and send it.</p>
+        <div class="wa-number"><a href="https://wa.me/919475465638" target="_blank" rel="noopener">+91 94754 65638</a></div>
+        <p style="font-size:13px">Replies when the owner is online.</p>
+      </div>
+      <div class="wa-actions">
+        <a class="btn btn-wa" href="https://wa.me/919475465638?text=Hi!%20%F0%9F%91%8B%20I%20want%20to%20play%20on%20AURA097%20SMP.%20Please%20start%20the%20server%20for%20me.%20My%20Minecraft%20username%20is%3A%20" target="_blank" rel="noopener">Request Server Startup</a>
+        <a class="btn btn-outline" href="https://wa.me/919475465638?text=Hi!%20%F0%9F%91%8B%20I%20want%20to%20play%20on%20AURA097%20SMP%20and%20I%20would%20like%20access%20to%20start%20the%20server%20myself.%20Please%20share%20the%20access%20details.%20My%20username%20is%3A%20" target="_blank" rel="noopener">Request Access to Start the Server</a>
+        <span class="wa-hint">Number: +91 94754 65638</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RULES + FAQ -->
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-label">Rules &amp; FAQ</div>
+      <h2>Good to know</h2>
+    </div>
+
+    <div class="two reveal">
+      <div class="panel">
+        <h3>Community guidelines</h3>
+        <ul>
+          <li>Respect other players and their builds.</li>
+          <li>Ask before taking items or changing shared spaces.</li>
+          <li>Play fairly — no cheating, griefing or exploiting bugs.</li>
+          <li>Keep chat friendly. No harassment or spam.</li>
+          <li>Keep other members' private information private.</li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <h3>Frequently asked questions</h3>
+        <details open>
+          <summary>Why is the server offline?</summary>
+          <p>It is a free Aternos server and the owner is not online 24/7. Message the owner on WhatsApp (+91 94754 65638) and the server will be started for you.</p>
+        </details>
+        <details>
+          <summary>How can I start the server myself?</summary>
+          <p>Message the owner on WhatsApp and say you would like access to start the server yourself. The owner will provide the necessary access to do so.</p>
+        </details>
+        <details>
+          <summary>What IP and port do I use?</summary>
+          <p>Address: <code>aura097.aternos.me</code> · Port: <code>19132</code>. You can also use the one-click link <code>add.aternos.org/aura097</code> or tap Direct Play.</p>
+        </details>
+        <details>
+          <summary>Which Minecraft edition do I need?</summary>
+          <p>Minecraft Bedrock Edition only. Java Edition cannot connect to this server.</p>
+        </details>
+        <details>
+          <summary>Do I need a Realm subscription?</summary>
+          <p>No. This is a free Aternos server — no subscription or payment is needed.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap foot">
+    <span><b>AURA097 SMP</b> · Minecraft Bedrock Server</span>
+    <span class="mono">aura097.aternos.me : 19132 · WhatsApp +91 94754 65638</span>
+    <span>🎄 Winter Season · December 2026 · Not affiliated with Mojang, Microsoft or Aternos.</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite">Copied!</div>
+
+<script>
+  var SERVER_IP = 'aura097.aternos.me';
+  var SERVER_PORT = '19132';
+  var ADD_URL = 'https://add.aternos.org/aura097';
+  var DIRECT_URL = 'minecraft://?addExternalServer=' + encodeURIComponent('AURA097 SMP') + '|' + SERVER_IP + ':' + SERVER_PORT;
+
+  function directPlay(){
+    window.location.href = DIRECT_URL;
+    setTimeout(function(){
+      if(!document.hidden){
+        window.open(ADD_URL, '_blank');
+      }
+    }, 2500);
+  }
+
+  function copyText(text, msg){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ showToast(msg); }).catch(function(){ showToast(msg); });
+    } else {
+      showToast(msg);
+    }
+  }
+  function showToast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); }, 2400);
+  }
+
+  // Subtle reveal on scroll
+  if('IntersectionObserver' in window){
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){ entry.target.classList.add('in'); observer.unobserve(entry.target); }
+      });
+    }, {threshold: 0.12});
+    document.querySelectorAll('.reveal').forEach(function(el){ observer.observe(el); });
+  } else {
+    document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('in'); });
+  }
+
+  // Subtle snowfall — winter atmosphere, pauses when tab hidden, respects reduced motion
+  (function(){
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduce) return;
+    var canvas = document.getElementById('snowCanvas');
+    if(!canvas) return;
+    var ctx = canvas.getContext('2d');
+    var flakes = [];
+    var W, H;
+    function resize(){
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    var COUNT = window.innerWidth < 600 ? 45 : 80;
+    for(var i=0;i<COUNT;i++){
+      flakes.push({
+        x: Math.random()*window.innerWidth,
+        y: Math.random()*window.innerHeight,
+        r: 0.8 + Math.random()*2.2,
+        s: 0.35 + Math.random()*0.9,
+        sway: Math.random()*Math.PI*2,
+        swaySpeed: 0.008 + Math.random()*0.02,
+        opacity: 0.35 + Math.random()*0.55
+      });
+    }
+    var running = true;
+    document.addEventListener('visibilitychange', function(){ running = !document.hidden; });
+    function tick(){
+      if(running){
+        ctx.clearRect(0,0,W,H);
+        ctx.fillStyle = '#ffffff';
+        for(var i=0;i<flakes.length;i++){
+          var f = flakes[i];
+          f.sway += f.swaySpeed;
+          f.y += f.s;
+          f.x += Math.sin(f.sway) * 0.4;
+          if(f.y > H + 4){ f.y = -4; f.x = Math.random()*W; }
+          if(f.x > W + 4){ f.x = -4; }
+          if(f.x < -4){ f.x = W + 4; }
+          ctx.globalAlpha = f.opacity;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI*2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  })();
+</script>
+</body>
+</html>
