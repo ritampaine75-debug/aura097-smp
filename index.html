@@ -272,8 +272,8 @@
 
 <!-- BACKGROUND MUSIC -->
 <audio id="bgMusic" src="/roch-distant-407896.mp3" loop preload="auto" playsinline></audio>
-<div class="music-tip" id="musicTip">🔊 Tap to play music</div>
-<button class="music-btn nudge" id="musicBtn" onclick="toggleMusic()" aria-label="Toggle background music" aria-pressed="false" title="Music">
+<div class="music-tip" id="musicTip">🔊 Tap anywhere to play music</div>
+<button class="music-btn playing" id="musicBtn" onclick="toggleMusic()" aria-label="Toggle background music" aria-pressed="true" title="Music">
   <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
 </button>
 
@@ -551,124 +551,128 @@
     setTimeout(function(){ t.classList.remove('show'); }, 2400);
   }
 
-  // ===== BACKGROUND MUSIC =====
-  // Browsers block sound autoplay until the visitor interacts with the page.
-  // Strategy: try to start quietly on load, fade in; if blocked, start on the
-  // visitor's first tap/click/keypress anywhere on the page.
+  // ===== BACKGROUND MUSIC — ON BY DEFAULT =====
+  // Music is ON by default. Browsers only allow sound to start before any
+  // interaction in some cases, so we: (1) start muted-but-running immediately,
+  // (2) unmute + play on the very first touch/click/scroll/key, and
+  // (3) keep trying quietly until it succeeds. The button always toggles.
   (function(){
     var audio = document.getElementById('bgMusic');
     var btn = document.getElementById('musicBtn');
     var tip = document.getElementById('musicTip');
     if(!audio || !btn) return;
 
-    var TARGET_VOLUME = 0.45;   // comfortable background level
-    var START_VOLUME  = 0.0;
-    var FADE_STEPS    = 40;
-    var FADE_MS       = 1600;
-    var fadeTimer     = null;
-    var userMuted     = false;  // true once the visitor presses the button
-    var started       = false;
+    var TARGET_VOLUME = 0.65;   // default ON volume
+    var DIM_VOLUME    = 0.12;   // quiet level before first interaction
+    var userMuted     = false;  // becomes true only if visitor presses the button
+    var interacted    = false;
+    var tipTimer      = null;
+    var retryTimer    = null;
 
-    audio.volume = 0;
+    audio.volume = DIM_VOLUME;
+    audio.loop = true;
 
-    function fadeTo(target){
-      clearInterval(fadeTimer);
-      var from = audio.volume;
-      var step = 0;
-      fadeTimer = setInterval(function(){
-        step++;
-        var v = from + (target - from) * (step / FADE_STEPS);
-        audio.volume = Math.max(0, Math.min(1, v));
-        if(step >= FADE_STEPS){
-          clearInterval(fadeTimer);
-          audio.volume = Math.max(0, Math.min(1, target));
-        }
-      }, FADE_MS / FADE_STEPS);
-    }
-
-    function markPlaying(){
+    function markOn(){
       btn.classList.add('playing');
       btn.classList.remove('nudge');
       btn.setAttribute('aria-pressed','true');
       hideTip();
     }
-    function markPaused(){
+    function markOff(){
       btn.classList.remove('playing');
       btn.setAttribute('aria-pressed','false');
+      btn.classList.add('nudge');
     }
     function showTip(){
       if(!tip) return;
       tip.classList.add('show');
-      setTimeout(hideTip, 6000);
+      clearTimeout(tipTimer);
+      tipTimer = setTimeout(hideTip, 7000);
     }
     function hideTip(){
       if(tip) tip.classList.remove('show');
     }
 
-    function play(){
+    function attempt(){
+      if(userMuted) return;
+      audio.muted = false;
+      audio.volume = interacted ? TARGET_VOLUME : DIM_VOLUME;
       var p = audio.play();
       if(p && typeof p.then === 'function'){
         p.then(function(){
-          started = true;
-          fadeTo(TARGET_VOLUME);
-          markPlaying();
-          detachFirstInteraction();
+          markOn();
+          // If not yet interacted, gently raise volume once they engage
+          if(interacted) audio.volume = TARGET_VOLUME;
         }).catch(function(){
-          // Autoplay blocked — wait for the visitor to interact.
-          markPaused();
-          showTip();
+          markOff();
+          if(!interacted) showTip();
         });
       } else {
-        // Older browsers
-        started = true;
-        fadeTo(TARGET_VOLUME);
-        markPlaying();
-        detachFirstInteraction();
+        markOn();
       }
     }
 
-    function firstInteraction(){
-      if(userMuted) return;          // respect a visitor who pressed pause
-      if(!audio.paused) return;      // already playing
-      play();
+    function onFirstInteraction(){
+      if(interacted) return;
+      interacted = true;
+      detach();
+      if(!userMuted){
+        audio.volume = TARGET_VOLUME;
+        attempt();
+      }
     }
-    function detachFirstInteraction(){
-      document.removeEventListener('pointerdown', firstInteraction);
-      document.removeEventListener('touchstart', firstInteraction);
-      document.removeEventListener('keydown', firstInteraction);
-      document.removeEventListener('scroll', firstInteraction);
+    function attach(){
+      document.addEventListener('pointerdown', onFirstInteraction, {passive:true});
+      document.addEventListener('touchstart', onFirstInteraction, {passive:true});
+      document.addEventListener('mousedown', onFirstInteraction, {passive:true});
+      document.addEventListener('keydown', onFirstInteraction);
+      document.addEventListener('scroll', onFirstInteraction, {passive:true});
+      document.addEventListener('wheel', onFirstInteraction, {passive:true});
     }
-    function attachFirstInteraction(){
-      document.addEventListener('pointerdown', firstInteraction, {passive:true});
-      document.addEventListener('touchstart', firstInteraction, {passive:true});
-      document.addEventListener('keydown', firstInteraction);
-      document.addEventListener('scroll', firstInteraction, {passive:true});
+    function detach(){
+      document.removeEventListener('pointerdown', onFirstInteraction);
+      document.removeEventListener('touchstart', onFirstInteraction);
+      document.removeEventListener('mousedown', onFirstInteraction);
+      document.removeEventListener('keydown', onFirstInteraction);
+      document.removeEventListener('scroll', onFirstInteraction);
+      document.removeEventListener('wheel', onFirstInteraction);
     }
 
-    // Exposed for the button
     window.toggleMusic = function(){
-      if(audio.paused){
+      if(userMuted || audio.paused){
         userMuted = false;
-        audio.volume = 0;
-        play();
-        showToast('Music on 🔊');
+        audio.muted = false;
+        audio.volume = TARGET_VOLUME;
+        var p = audio.play();
+        if(p && typeof p.then === 'function'){
+          p.then(markOn).catch(function(){ markOff(); showToast('Tap again to allow audio'); });
+        } else { markOn(); }
+        showToast('Music on \u{1F50A}');
       } else {
         userMuted = true;
-        clearInterval(fadeTimer);
         audio.pause();
-        markPaused();
-        showToast('Music off 🔇');
+        markOff();
+        showToast('Music off \u{1F507}');
       }
     };
 
-    // Try immediately (succeeds on return visits / permissive browsers)
-    audio.load();
-    play();
-    attachFirstInteraction();
-
-    // Keep state in sync if playback is interrupted
-    audio.addEventListener('pause', function(){ if(!userMuted) markPaused(); });
-    audio.addEventListener('play', function(){ if(!userMuted && audio.volume > 0) markPlaying(); });
+    // 1) Try right away on load
+    if(document.readyState === 'complete'){
+      attempt();
+    } else {
+      window.addEventListener('load', attempt);
+      document.addEventListener('DOMContentLoaded', attempt);
+    }
+    // 2) Keep retrying quietly for a while in case the browser is permissive
+    attempt();
+    var tries = 0;
+    retryTimer = setInterval(function(){
+      tries++;
+      if(userMuted || !audio.paused || tries > 12){ clearInterval(retryTimer); return; }
+      attempt();
+    }, 1200);
+    // 3) Unmute to full volume on the first real interaction anywhere
+    attach();
   })();
 
   // Subtle reveal on scroll
