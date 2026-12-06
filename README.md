@@ -1,36 +1,118 @@
-# AURA097 SMP — Winter Theme · December 2026
+# ❄️ AURA097 SMP — Minecraft Bedrock Server
 
-Full Winter Theme update. Premium dark gaming design kept, now with winter atmosphere.
+> 🎄 **Winter Season is here! A few Christmas decorations and seasonal items have been added to AURA097 SMP. Enjoy the winter atmosphere throughout December!**
 
-## Winter Theme
-- Dark charcoal-blue background (#0a1016), icy blue accents (#7dd3fc), white snow
-- Subtle snowfall animation (canvas, pauses when tab hidden, respects reduced-motion)
-- Christmas lights in nav, snowflake details, snow dividers ❄
-- Active throughout December 2026
+Welcome to **AURA097 SMP** — a free Minecraft Bedrock survival server hosted on Aternos.
 
-## Your two provided images (decorative backgrounds — NOT server screenshots)
-1. **Hero background:** Santa winter house in snowy forest
-   https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT7OzLxmsCftLrX5ZcHhTystacNYkkZFUBLppuNFPWlNGenIZqdqCIQjdOy&s=10
-   - Used in Hero with dark gradient overlay, text on top for readability
+---
 
-2. **Winter Season section background:** Cozy snowy Christmas house at night
-   https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQCvjJ1ALtl0Zpi7oeknzutALMoyy8LRuocZtsjAOnhMA&s
-   - Used in Winter Season section with dark gradient overlay, text on top
+## ⚠️ Please Read First
 
-Local copies saved in `winter-images/winter1.jpg` and `winter-images/winter2.jpg` for backup.
-Note: The in-app preview may not load Google-hosted images (sandbox has no network) — the downloaded HTML file will show them fully in a browser. The site still looks good without them thanks to the dark winter background + snowfall.
+**The server is not online 24/7.**
 
-## Small Christmas announcement (exact text used)
-> "Winter Season is here! A few Christmas decorations and seasonal items have been added to AURA097 SMP. Enjoy the winter atmosphere throughout December!"
+I am not online 24/7. If you want to play, please **send me a message on WhatsApp** and I will start the server for you.
 
-Shown in the top announcement bar and in the Winter Season section. Presented as a small seasonal update — not a massive event, no new features claimed.
+If you would like to be able to start the server yourself, let me know on WhatsApp — I will provide you with the necessary access to do so.
 
-## Preserved (unchanged)
-- Server info: aura097.aternos.me · Port 19132 · Bedrock · Version 26.66.1 · add.aternos.org/aura097
-- Direct Play button (▶ DIRECT PLAY) with message:
-  "Make sure the server is online before joining. You can only play when the server is running. If the server is offline, please contact the owner."
-- WhatsApp: +91 94754 65638 — Request Server Startup / Request Access to Start the Server
-- No online/offline detection, no status API, no invented features
+📱 **WhatsApp: +91 94754 65638**
+👉 https://wa.me/919475465638
 
-## Hosting (free)
-Drag index.html onto Netlify Drop / Vercel / GitHub Pages, or upload to your hosting.
+---
+
+## 🎮 How to Join
+
+### Full Server Data
+
+| Detail | Value |
+|---|---|
+| **Server Name** | `AURA097 SMP` |
+| **Address / IP** | `aura097.aternos.me` |
+| **Port** | `19132` |
+| **Edition** | Bedrock |
+| **Version** | `26.66.1` |
+| **One-Click Add Link** | https://add.aternos.org/aura097 |
+| **Hosting** | Aternos (Free) |
+
+### Option 1 — Direct Play (Easiest on Phone)
+
+Tap the **▶ DIRECT PLAY** button on the website. It will open Minecraft and add the server automatically.
+
+> Make sure the server is online before joining. You can only play when the server is running. If the server is offline, please contact the owner.
+
+### Option 2 — One-Click Link
+
+Open this link on your phone:
+👉 https://add.aternos.org/aura097
+
+Minecraft will open and the server will be added automatically.
+
+### Option 3 — Add Manually
+
+1. Open **Minecraft Bedrock Edition**
+2. Tap **Play → Servers → Add Server**
+3. Enter exactly:
+   - **Server Name:** `AURA097 SMP`
+   - **Address:** `aura097.aternos.me`
+   - **Port:** `19132`
+4. Tap **Save**, then tap the server to join
+
+---
+
+## 💬 Contact the Owner on WhatsApp
+
+**Number: +91 94754 65638**
+👉 https://wa.me/919475465638
+
+Tap a button below — WhatsApp will open with a ready message. Just add your Minecraft username and send it.
+
+### 1. Request Server Startup
+👉 https://wa.me/919475465638?text=Hi!%20%F0%9F%91%8B%20I%20want%20to%20play%20on%20AURA097%20SMP.%20Please%20start%20the%20server%20for%20me.%20My%20Minecraft%20username%20is%3A%20
+
+> "Hi! 👋 I want to play on AURA097 SMP. Please start the server for me. My Minecraft username is: "
+
+### 2. Request Access to Start the Server
+👉 https://wa.me/919475465638?text=Hi!%20%F0%9F%91%8B%20I%20want%20to%20play%20on%20AURA097%20SMP%20and%20I%20would%20like%20access%20to%20start%20the%20server%20myself.%20Please%20share%20the%20access%20details.%20My%20username%20is%3A%20
+
+> "Hi! 👋 I want to play on AURA097 SMP and I would like access to start the server myself. Please share the access details. My username is: "
+
+---
+
+## 📜 Community Guidelines
+
+- Respect other players and their builds.
+- Ask before taking items or changing shared spaces.
+- Play fairly — no cheating, griefing or exploiting bugs.
+- Keep chat friendly. No harassment or spam.
+- Keep other members' private information private.
+
+---
+
+## ❓ FAQ
+
+**Why is the server offline?**
+It is a free Aternos server and the owner is not online 24/7. Message the owner on WhatsApp (+91 94754 65638) and the server will be started for you.
+
+**How can I start the server myself?**
+Message the owner on WhatsApp and say you would like access to start the server yourself. The owner will provide the necessary access to do so.
+
+**What IP and port do I use?**
+Address: `aura097.aternos.me` · Port: `19132`
+
+**Which Minecraft edition do I need?**
+Minecraft Bedrock Edition only — phone, tablet, Windows, Xbox, PlayStation or Switch. Java Edition cannot connect.
+
+**Do I need a Realm subscription?**
+No. This is a free Aternos server — no subscription or payment is needed.
+
+---
+
+## 🌐 Website
+
+Visit the website for the Direct Play button, copy-IP buttons and full details:
+👉 https://ritampaine75-debug.github.io/aura097-smp/ *(if GitHub Pages is enabled)*
+
+Or open `index.html` from this repository.
+
+---
+
+*🎄 Winter Season · December 2026 · AURA097 SMP · Not affiliated with Mojang, Microsoft or Aternos.*
